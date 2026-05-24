@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yangon Parks Directory</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary-green: #1b5e20;
+      --secondary-green: #2e7d32;
+      --light-green: #e8f5e9;
+      --accent-green: #4caf50;
+      --text-dark: #1a1a1a;
+      --text-light: #555;
+      --white: #ffffff;
+      --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+      --shadow-md: 0 4px 8px rgba(0,0,0,0.15);
+      --shadow-lg: 0 8px 16px rgba(0,0,0,0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: var(--text-dark);
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      padding: 20px;
+      padding-top: 70px; /* space for fixed navbar */
+    }
+
+    nav.navbar {
+      background-color: var(--primary-green) !important;
+    }
+
+    header {
+      text-align: center;
+      padding: 60px 20px;
+      background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+      color: var(--white);
+      border-radius: 15px;
+      margin-bottom: 50px;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="white" opacity="0.1"/><circle cx="80" cy="80" r="2" fill="white" opacity="0.1"/></svg>');
+      opacity: 0.1;
+    }
+
+    header h1 {
+      font-size: 3rem;
+      margin-bottom: 15px;
+      position: relative;
+      z-index: 1;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 1.2rem;
+      opacity: 0.95;
+      position: relative;
+      z-index: 1;
+      font-weight: 300;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 30px;
+      padding-bottom: 50px;
+    }
+
+    .park-card {
+      background: var(--white);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(76, 175, 80, 0.1);
+    }
+
+    .park-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .park-image {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      background: linear-gradient(135deg, var(--light-green), #c8e6c9);
+    }
+
+    .park-content {
+      padding: 25px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .park-card h2 {
+      color: var(--primary-green);
+      margin-bottom: 12px;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .park-location {
+      font-size: 0.95rem;
+      color: var(--text-light);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .park-location::before {
+      content: 'L';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      background-color: var(--accent-green);
+      color: var(--white);
+      border-radius: 50%;
+      text-align: center;
+      line-height: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .park-description {
+      color: var(--text-light);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+      line-height: 1.7;
+      flex-grow: 1;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.95rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-go {
+      background-color: var(--accent-green);
+      color: var(--white);
+    }
+
+    .btn-go:hover {
+      background-color: var(--secondary-green);
+      transform: scale(1.02);
+    }
+
+    .btn-learn {
+      background-color: var(--light-green);
+      color: var(--primary-green);
+      border: 2px solid var(--accent-green);
+    }
+
+    .btn-learn:hover {
+      background-color: var(--accent-green);
+      color: var(--white);
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      background-color: var(--white);
+      margin: 5% auto;
+      padding: 0;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 700px;
+      box-shadow: var(--shadow-lg);
+      animation: slideIn 0.3s ease;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-header {
+      position: relative;
+      height: 300px;
+      overflow: hidden;
+    }
+
+    .modal-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background-color: rgba(0, 0, 0, 0.6);
+      color: var(--white);
+      font-size: 32px;
+      font-weight: bold;
+      border: none;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      z-index: 10;
+    }
+
+    .modal-close:hover {
+      background-color: rgba(0, 0, 0, 0.9);
+    }
+
+    .modal-body {
+      padding: 40px;
+    }
+
+    .modal-body h2 {
+      color: var(--primary-green);
+      font-size: 2rem;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .modal-location {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-light);
+      margin-bottom: 25px;
+      font-size: 1.05rem;
+    }
+
+    .modal-location::before {
+      content: 'L';
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      background-color: var(--accent-green);
+      color: var(--white);
+      border-radius: 50%;
+      text-align: center;
+      line-height: 28px;
+      font-size: 14px;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .modal-description {
+      color: var(--text-light);
+      font-size: 1.05rem;
+      line-height: 1.8;
+      margin-bottom: 30px;
+    }
+
+    .modal-details {
+      background-color: var(--light-green);
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      border-left: 5px solid var(--accent-green);
+    }
+
+    .modal-details h3 {
+      color: var(--primary-green);
+      margin-bottom: 12px;
+      font-size: 1.1rem;
+    }
+
+    .modal-details p {
+      color: var(--text-light);
+      line-height: 1.7;
+    }
+
+    .modal-footer {
+      padding: 20px 40px;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-footer .btn {
+      flex: 1;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 20px;
+      color: var(--text-light);
+      font-size: 0.95rem;
+      background-color: rgba(255, 255, 255, 0.8);
+      border-radius: 10px;
+      margin-top: 50px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 2rem;
+      }
+      header p {
+        font-size: 1rem;
+      }
+      .container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .modal-content {
+        width: 95%;
+        margin: 10% auto;
+      }
+      .modal-body {
+        padding: 25px;
+      }
+      .modal-body h2 {
+        font-size: 1.5rem;
+      }
+      .actions {
+        flex-direction: column;
+      }
+      .btn {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      header {
+        padding: 40px 15px;
+      }
+      header h1 {
+        font-size: 1.5rem;
+      }
+      .park-content {
+        padding: 15px;
+      }
+      .modal-body {
+        padding: 20px;
+      }
+      .modal-footer {
+        flex-direction: column;
+        padding: 15px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top shadow" style="background-color: var(--primary-green);">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="index.html">🌿 Yangon GreenSpace</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link active" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="aboutUs.html">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="services.html">Services</a></li>
+        <li class="nav-item"><a class="nav-link" href="tracker.html">Green Zones</a></li>
+        <li class="nav-item"><a class="nav-link" href="gallery.html">Gallery</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+</nav> <!-- End navbar -->
+
+<header>
+  <h1>Yangon Parks Directory</h1>
+  <p>Discover every green space in Yangon, from major landmarks to neighborhood gems</p>
+</header>
+
+<div class="container">
+
+  <!-- Park 1: Inya Lake -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?q=80&w=400&auto=format&fit=crop" alt="Inya Lake" class="park-image">
+    <div class="park-content">
+      <h2>Inya Lake</h2>
+      <div class="park-location">Yangon, Myanmar</div>
+      <p class="park-description">The largest lake in Yangon, created by the British as a water reservoir between 1882 and 1883. A popular recreational area and a famous location for romance in Burmese culture.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.8367722,96.1452167" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 2: Maha Bandula Park -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1596422846543-75c6fc18a593?q=80&w=400&auto=format&fit=crop" alt="Maha Bandula Park" class="park-image">
+    <div class="park-content">
+      <h2>Maha Bandula Park</h2>
+      <div class="park-location">Kyauktada Township, Yangon</div>
+      <p class="park-description">Located in downtown Yangon, featuring the iconic Independence Monument. Surrounded by significant colonial-era buildings, including Sule Pagoda and City Hall.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.7730222,96.1595194" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 3: Kandawgyi Nature Park -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1543731068-7e0f5beff43a?q=80&w=400&auto=format&fit=crop" alt="Kandawgyi Park" class="park-image">
+    <div class="park-content">
+      <h2>Kandawgyi Nature Park</h2>
+      <div class="park-location">Mingalar Taung Nyunt Township, Yangon</div>
+      <p class="park-description">Home to the famous Karaweik Palace replica. Features a wooden boardwalk with stunning views of the Shwedagon Pagoda, especially at sunset.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.7954861,96.1665611" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 4: People's Park & People's Square -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=400&auto=format&fit=crop" alt="People's Park" class="park-image">
+    <div class="park-content">
+      <h2>People's Park & People's Square</h2>
+      <div class="park-location">Dagon Township, Yangon</div>
+      <p class="park-description">Situated near the western entrance of Shwedagon Pagoda. Features beautifully manicured gardens, fountains, and a museum with excellent views of the pagoda.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.7972,96.1461" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 5: Hlawga National Park -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1544551763-47a18411987c?q=80&w=400&auto=format&fit=crop" alt="Hlawga National Park" class="park-image">
+    <div class="park-content">
+      <h2>Hlawga National Park</h2>
+      <div class="park-location">Mingaladon Township, Yangon</div>
+      <p class="park-description">Located 22 miles north of Yangon, this wildlife sanctuary offers safari-style tours, elephant rides, and birdwatching opportunities in a natural setting.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=17.0394,96.1111" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 6: Yangon Zoological Gardens -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1551632786-de41ec16a4c4c-8c5d-4e7c8c5d4e7c?q=80&w=400&auto=format&fit=crop" alt="Yangon Zoo" class="park-image">
+    <div class="park-content">
+      <h2>Yangon Zoological Gardens</h2>
+      <div class="park-location">Bahan Township, Yangon</div>
+      <p class="park-description">One of the largest conservation centers in the region, featuring a wide collection of animals and plants. Includes a zoo, aquarium, and amusement park.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.7906,96.1583" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 7: National Races Village -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?q=80&w=400&auto=format&fit=crop" alt="National Races Village" class="park-image">
+    <div class="park-content">
+      <h2>National Races Village</h2>
+      <div class="park-location">Thaketa Township, Yangon</div>
+      <p class="park-description">A cultural theme park showcasing the traditional houses and lifestyles of Myanmar's various ethnic groups. An excellent place to learn about local culture.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.7844,96.2231" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 8: Thakhin Mya Park -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?q=80&w=400&auto=format&fit=crop" alt="Thakhin Mya Park" class="park-image">
+    <div class="park-content">
+      <h2>Thakhin Mya Park</h2>
+      <div class="park-location">Ahlone Township, Yangon</div>
+      <p class="park-description">A community park providing a green space for locals to relax and exercise. Located along the Strand Road with scenic riverside views.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.7786,96.1333" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 9: Military of Resistance Park -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1469022563149-aa64dbd37dae?q=80&w=400&auto=format&fit=crop" alt="Military of Resistance Park" class="park-image">
+    <div class="park-content">
+      <h2>Military of Resistance Park</h2>
+      <div class="park-location">Dagon Township, Yangon</div>
+      <p class="park-description">A historical park located at the corner of U Wisara and Dhama Zayti roads. Commemorates Myanmar's military resistance and independence history.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.8028,96.1469" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 10: Mingalardon Garden -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1585320817134-ab7cea356313?q=80&w=400&auto=format&fit=crop" alt="Mingalardon Garden" class="park-image">
+    <div class="park-content">
+      <h2>Mingalardon Garden</h2>
+      <div class="park-location">Mingalardon Township, Yangon</div>
+      <p class="park-description">A beautiful garden and orchid farm located in Mingalardon Township. Features a wide variety of orchids and tropical plants in a peaceful setting.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.9114,96.1517" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 11: Myaing Hay Wun Park -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1490644658840-3f2e3c7dc5a7?q=80&w=400&auto=format&fit=crop" alt="Myaing Hay Wun Park" class="park-image">
+    <div class="park-content">
+      <h2>Myaing Hay Wun Park</h2>
+      <div class="park-location">Mayangone Township, Yangon</div>
+      <p class="park-description">A neighborhood park located near the 8 Mile junction in Mayangone Township. Popular for morning jogging and evening walks among residents.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.8681,96.1539" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 12: Theingoattra Garden -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1469022563149-aa64dbd37dae?q=80&w=400&auto=format&fit=crop" alt="Theingoattra Garden" class="park-image">
+    <div class="park-content">
+      <h2>Theingoattra Garden</h2>
+      <div class="park-location">Dagon Township, Yangon</div>
+      <p class="park-description">A serene garden located near the western entrance of Shwedagon Pagoda. Offers peaceful walking paths and beautiful views of the surrounding area.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.7981,96.1450" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 13: Myay Padaethar Kyun -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?q=80&w=400&auto=format&fit=crop" alt="Myay Padaethar Kyun" class="park-image">
+    <div class="park-content">
+      <h2>Myay Padaethar Kyun</h2>
+      <div class="park-location">Bahan Township, Yangon</div>
+      <p class="park-description">A garden and recreation area located in Bahan Township. Features landscaped gardens and walking paths in a peaceful neighborhood setting.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.8083,96.1567" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 14: Seinn Lann So Pyay -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?q=80&w=400&auto=format&fit=crop" alt="Seinn Lann So Pyay" class="park-image">
+    <div class="park-content">
+      <h2>Seinn Lann So Pyay</h2>
+      <div class="park-location">Kamaryut Township, Yangon</div>
+      <p class="park-description">A beautifully landscaped park on the banks of Inya Lake. Popular for events and relaxation, offering scenic lakeside views and recreational facilities.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.8286,96.1436" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 15: Bogyoke Aung San Park -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1469022563149-aa64dbd37dae?q=80&w=400&auto=format&fit=crop" alt="Bogyoke Aung San Park" class="park-image">
+    <div class="park-content">
+      <h2>Bogyoke Aung San Park</h2>
+      <div class="park-location">Bahan Township, Yangon</div>
+      <p class="park-description">A park named after the national hero, located near Kandawgyi Lake. Offers green spaces and recreational facilities for families and visitors.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.7989,96.1614" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 16: Thu Mingalar Park -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?q=80&w=400&auto=format&fit=crop" alt="Thu Mingalar Park" class="park-image">
+    <div class="park-content">
+      <h2>Thu Mingalar Park</h2>
+      <div class="park-location">South Okkalapa Township, Yangon</div>
+      <p class="park-description">A local neighborhood park popular for sports and evening walks. Features sports facilities and green spaces for community recreation.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.8528,96.1889" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 17: Kantharyar Park -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1490644658840-3f2e3c7dc5a7?q=80&w=400&auto=format&fit=crop" alt="Kantharyar Park" class="park-image">
+    <div class="park-content">
+      <h2>Kantharyar Park</h2>
+      <div class="park-location">North Okkalapa Township, Yangon</div>
+      <p class="park-description">A community park providing a green space for residents. Features walking paths, recreational areas, and community gathering spaces.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.9125,96.1750" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 18: Shwe Htoo Park -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1469022563149-aa64dbd37dae?q=80&w=400&auto=format&fit=crop" alt="Shwe Htoo Park" class="park-image">
+    <div class="park-content">
+      <h2>Shwe Htoo Park</h2>
+      <div class="park-location">Hlaing Township, Yangon</div>
+      <p class="park-description">A small neighborhood park located in Hlaing Township. Provides a peaceful retreat for residents with green spaces and walking paths.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.8450,96.1280" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 19: Thuwunnabumi Event Park -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?q=80&w=400&auto=format&fit=crop" alt="Thuwunnabumi Event Park" class="park-image">
+    <div class="park-content">
+      <h2>Thuwunnabumi Event Park</h2>
+      <div class="park-location">Thingangyun Township, Yangon</div>
+      <p class="park-description">A large event park used for concerts, festivals, and public gatherings. Hosts various cultural and entertainment events throughout the year.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.8167,96.1833" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Park 20: Padonmar Park -->
+  <div class="park-card">
+    <img src="https://images.unsplash.com/photo-1490644658840-3f2e3c7dc5a7?q=80&w=400&auto=format&fit=crop" alt="Padonmar Park" class="park-image">
+    <div class="park-content">
+      <h2>Padonmar Park</h2>
+      <div class="park-location">Sanchaung Township, Yangon</div>
+      <p class="park-description">A neighborhood park in Sanchaung Township known for its peaceful environment. Features landscaped gardens and quiet walking areas.</p>
+      <div class="actions">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=16.8050,96.1350" target="_blank" class="btn btn-go">Go Now</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+
+
+<div id="modal1" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <img src="https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?q=80&w=700&auto=format&fit=crop" alt="Inya Lake" class="modal-image">
+      <button class="modal-close" onclick="closeModal('modal1')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <h2>Inya Lake</h2>
+      <div class="modal-location">Between Pyay Road and Kaba Aye Pagoda Road, Yangon</div>
+      <p class="modal-description">Inya Lake is the largest lake in Yangon, created by the British as a water reservoir between 1882 and 1883. It is a popular recreational area for locals and a famous location for romance in Burmese popular culture. Major roads, including Pyay Road and Kaba Aye Pagoda Road, bound the lake. The area surrounding the lake is one of the most exclusive neighborhoods in the city, home to many prominent figures.</p>
+      <div class="modal-details">
+        <h3>Park Information</h3>
+        <p><strong>Area:</strong> 37 acres (Park grounds)<br>
+        <strong>Created:</strong> 1882-1883<br>
+        <strong>Highlights:</strong> Sailing club, romantic walking paths, exclusive residential views, Inya Lake Hotel</p>
+      </div>
+      <p class="modal-description"><strong>Activities:</strong> Visitors can enjoy walking along the embankment, sailing, and rowing at the Yangon Sailing Club. The park is particularly popular for sunset walks and romantic evening strolls.</p>
+    </div>
+    <div class="modal-footer">
+      <a href="https://www.google.com/maps/dir/?api=1&destination=16.8367722,96.1452167" target="_blank" class="btn btn-go">Get Directions</a>
+      <button class="btn btn-learn" onclick="closeModal('modal1')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: Maha Bandula Park -->
+<div id="modal2" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <img src="https://images.unsplash.com/photo-1596422846543-75c6fc18a593?q=80&w=700&auto=format&fit=crop" alt="Maha Bandula Park" class="modal-image">
+      <button class="modal-close" onclick="closeModal('modal2')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <h2>Maha Bandula Park</h2>
+      <div class="modal-location">Maha Bandula Road, Kyauktada Township, Yangon</div>
+      <p class="modal-description">Located in the heart of downtown Yangon, Maha Bandula Park is named after General Maha Bandula, who fought against the British in the First Anglo-Burmese War. The park is home to the Independence Monument, a 165‑foot obelisk that commemorates Myanmar's independence from British rule in 1948. It is surrounded by iconic colonial‑era buildings, including the Sule Pagoda, Yangon City Hall, and the High Court.</p>
+      <div class="modal-details">
+        <h3>Park Information</h3>
+        <p><strong>Area:</strong> 7.5 acres<br>
+        <strong>Established:</strong> 1867-1868<br>
+        <strong>Highlights:</strong> Independence Monument, proximity to Sule Pagoda and City Hall, historical significance</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <a href="https://www.google.com/maps/dir/?api=1&destination=16.7730222,96.1595194" target="_blank" class="btn btn-go">Get Directions</a>
+      <button class="btn btn-learn" onclick="closeModal('modal2')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3: Kandawgyi Nature Park -->
+<div id="modal3" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <img src="https://images.unsplash.com/photo-1543731068-7e0f5beff43a?q=80&w=700&auto=format&fit=crop" alt="Kandawgyi Nature Park" class="modal-image">
+      <button class="modal-close" onclick="closeModal('modal3')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <h2>Kandawgyi Nature Park</h2>
+      <div class="modal-location">Mingalar Taung Nyunt Township, Yangon</div>
+      <p class="modal-description">Kandawgyi Nature Park centres on Kandawgyi Lake, an artificial lake that feeds the Yangon water supply and acts as a beautiful green oasis in the city. The park is home to the famous Karaweik Palace replica on the eastern shore and offers a wooden boardwalk that provides stunning views of the Shwedagon Pagoda, especially at sunrise and sunset.</p>
+      <div class="modal-details">
+        <h3>Park Information</h3>
+        <p><strong>Area:</strong> around 110 acres (park)<br>
+        <strong>Created:</strong> 19th century as part of the city’s lake system<br>
+        <strong>Highlights:</strong> Karaweik Palace, boardwalk, views of Shwedagon, lakeside restaurants</p>
+      </div>
+      <p class="modal-description"><strong>Activities:</strong> Walking, jogging, photography, boat rides, sunset viewing, and dining at lakeside venues.</p>
+    </div>
+    <div class="modal-footer">
+      <a href="https://www.google.com/maps/dir/?api=1&destination=16.7954861,96.1665611" target="_blank" class="btn btn-go">Get Directions</a>
+      <button class="btn btn-learn" onclick="closeModal('modal3')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 4: People's Park & People's Square -->
+<div id="modal4" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=700&auto=format&fit=crop" alt="People's Park &amp; People's Square" class="modal-image">
+      <button class="modal-close" onclick="closeModal('modal4')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <h2>People's Park & People's Square</h2>
+      <div class="modal-location">Dagon Township, Yangon</div>
+      <p class="modal-description">People's Park and People's Square lie just west of the Shwedagon Pagoda and form a popular green oasis for both locals and tourists. The area combines landscaped gardens, fountains, and a small museum, offering excellent views of the golden pagoda, especially in the late afternoon light.</p>
+      <div class="modal-details">
+        <h3>Park Information</h3>
+        <p><strong>Area:</strong> several hectares around the pagoda’s western side<br>
+        <strong>Highlights:</strong> gardens, fountains, museum, and pagoda view<br>
+        <strong>Best time:</strong> late afternoon to sunset</p>
+      </div>
+      <p class="modal-description"><strong>Activities:</strong> walking, photography, visiting the small museum, and enjoying the open space with views of the Shwedagon.</p>
+    </div>
+    <div class="modal-footer">
+      <a href="https://www.google.com/maps/dir/?api=1&destination=16.7972,96.1461" target="_blank" class="btn btn-go">Get Directions</a>
+      <button class="btn btn-learn" onclick="closeModal('modal4')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 5: Hlawga National Park -->
+<div id="modal5" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <img src="https://images.unsplash.com/photo-1544551763-47a18411987c?q=80&w=700&auto=format&fit=crop" alt="Hlawga National Park" class="modal-image">
+      <button class="modal-close" onclick="closeModal('modal5')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <h2>Hlawga National Park</h2>
+      <div class="modal-location">Mingaladon Township, Yangon</div>
+      <p class="modal-description">Hlawga National Park is a wildlife sanctuary about 35 kilometers north of central Yangon. It occupies a former military training area and now serves as a nature reserve with lakes, forests, and open grasslands, home to deer, elephants, birds, and other animals.</p>
+      <div class="modal-details">
+        <h3>Park Information</h3>
+        <p><strong>Area:</strong> roughly 40+ square kilometers<br>
+        <strong>Origin:</strong> converted from a military area to a wildlife park in 1988<br>
+        <strong>Highlights:</strong> lake, animal enclosures, safari-type rides, quiet forest walks</p>
+      </div>
+      <p class="modal-description"><strong>Activities:</strong> safari-style tours, elephant rides, birdwatching, walking around the lake, and picnicking in designated areas.</p>
+    </div>
+    <div class="modal-footer">
+      <a href="https://www.google.com/maps/dir/?api=1&destination=17.0394,96.1111" target="_blank" class="btn btn-go">Get Directions</a>
+      <button class="btn btn-learn" onclick="closeModal('modal5')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 6: Yangon Zoological Gardens -->
+<div id="modal6" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <img src="https://images.unsplash.com/photo-1551632786-de41ec16a4c4c-8c5d-4e7c8c5d4e7c?q=80&w=700&auto=format&fit=crop" alt="Yangon Zoological Gardens" class="modal-image">
+      <button class="modal-close" onclick="closeModal('modal6')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <h2>Yangon Zoological Gardens</h2>
+      <div class="modal-location">Bahan Township, Yangon</div>
+      <p class="modal-description">Located right next to the northern edge of the Kandawgyi Lake complex, the Yangon Zoological Gardens is one of Southeast Asia’s older zoos. It combines a zoo, an aquarium, and an amusement park, making it a popular family‑friendly destination.</p>
+      <div class="modal-details">
+        <h3>Park Information</h3>
+        <p><strong>Area:</strong> about 69 acres<br>
+        <strong>Features:</strong> zoo, aquarium, children’s amusement park, walking areas<br>
+        <strong>Highlights:</strong> elephants, native birds, aquarium tunnel, and playgrounds</p>
+      </div>
+      <p class="modal-description"><strong>Activities:</strong> viewing animals, exploring the aquarium, riding amusement‑park attractions, and family picnics within the gated grounds.</p>
+    </div>
+    <div class="modal-footer">
+      <a href="https://www.google.com/maps/dir/?api=1&destination=16.7906,96.1583" target="_blank" class="btn btn-go">Get Directions</a>
+      <button class="btn btn-learn" onclick="closeModal('modal6')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- keep adding modal divs... -->
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="row">
+      <div class="col-md-6">
+        <h5>Yangon GreenSpace</h5>
+        <p>A project by Group-6 to track and protect our environment.</p>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <a href="#" class="text-white me-3"><i class="bi bi-facebook"></i></a>
+        <a href="#" class="text-white me-3"><i class="bi bi-instagram"></i></a>
+        <a href="#" class="text-white"><i class="bi bi-twitter-x"></i></a>
+      </div>
+    </div>
+    <hr>
+    <p class="text-center mb-0">© 2026 | SMMT | Taw Thars</p>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Modal scripts -->
+<script>
+  function openModal(id) {
+    document.getElementById(id).style.display = "block";
+  }
+  function closeModal(id) {
+    document.getElementById(id).style.display = "none";
+  }
+</script>
+
+</body>
+</html>
